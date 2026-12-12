@@ -11,6 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check app files are present
+        run: |
+          for f in pubspec.yaml lib/main.dart lib/config.dart lib/pages/start_page.dart lib/pages/control_page.dart lib/services/device_link.dart; do
+            test -f "$f" || { echo "MISSING: $f - upload it to the top level of the repo"; exit 1; }
+          done
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -25,7 +31,34 @@ jobs:
         run: flutter create --org com.gsmswitch --project-name gsm_switch_app --platforms=android .
 
       - name: Add permissions and minSdk
-        run: python3 tool/patch_android.py
+        run: |
+          python3 - <<'EOF'
+          import pathlib, re
+          man = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          s = man.read_text()
+          perms = '''
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <uses-permission android:name="android.permission.SEND_SMS"/>
+              <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+              <uses-permission android:name="android.permission.READ_SMS"/>
+              <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.SENDTO"/>
+                      <data android:scheme="sms"/>
+                  </intent>
+              </queries>'''
+          if 'SEND_SMS' not in s:
+              s = re.sub(r'(<manifest[^>]*>)', r'\1' + perms, s, count=1)
+          s = s.replace('android:label="gsm_switch_app"', 'android:label="GSM Switch"')
+          man.write_text(s)
+          for name in ('android/app/build.gradle.kts', 'android/app/build.gradle'):
+              g = pathlib.Path(name)
+              if g.exists():
+                  t = re.sub(r'minSdk(Version)?\s*=?\s*flutter\.minSdkVersion', 'minSdk = 23', g.read_text())
+                  g.write_text(t)
+          print('android patched')
+          EOF
 
       - name: Build release APK
         run: |
