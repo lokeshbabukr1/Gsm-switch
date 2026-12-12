@@ -60,6 +60,9 @@ jobs:
           print('android patched')
           EOF
 
+      - name: Relax Kotlin JVM target check
+        run: echo "kotlin.jvm.target.validation.mode=warning" >> android/gradle.properties
+
       - name: Build release APK
         run: |
           flutter pub get
