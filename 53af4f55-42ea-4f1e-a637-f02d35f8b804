@@ -1,0 +1,5 @@
+<!-- Add inside the top-level <dict> of ios/Runner/Info.plist -->
+<key>LSApplicationQueriesSchemes</key>
+<array>
+  <string>sms</string>
+</array>
