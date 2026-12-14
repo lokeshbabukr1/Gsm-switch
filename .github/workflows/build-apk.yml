@@ -30,7 +30,7 @@ jobs:
       - name: Generate Android project
         run: flutter create --org com.gsmswitch --project-name gsm_switch_app --platforms=android .
 
-      - name: Add permissions and minSdk
+      - name: Add permissions, SMS receiver and minSdk
         run: |
           python3 - <<'EOF'
           import pathlib, re
@@ -48,8 +48,18 @@ jobs:
                       <data android:scheme="sms"/>
                   </intent>
               </queries>'''
+          receiver = '''
+                  <receiver android:name="com.shounakmulay.telephony.sms.IncomingSmsReceiver"
+                      android:permission="android.permission.BROADCAST_SMS"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.provider.Telephony.SMS_RECEIVED"/>
+                      </intent-filter>
+                  </receiver>'''
           if 'SEND_SMS' not in s:
               s = re.sub(r'(<manifest[^>]*>)', r'\1' + perms, s, count=1)
+          if 'IncomingSmsReceiver' not in s:
+              s = re.sub(r'(<application[^>]*>)', r'\1' + receiver, s, count=1)
           s = s.replace('android:label="gsm_switch_app"', 'android:label="GSM Switch"')
           man.write_text(s)
           for name in ('android/app/build.gradle.kts', 'android/app/build.gradle'):
@@ -57,7 +67,7 @@ jobs:
               if g.exists():
                   t = re.sub(r'minSdk(Version)?\s*=?\s*flutter\.minSdkVersion', 'minSdk = 23', g.read_text())
                   g.write_text(t)
-          print('android patched')
+          print(s)
           EOF
 
       - name: Relax Kotlin JVM target check
