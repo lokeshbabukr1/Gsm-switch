@@ -12,7 +12,7 @@ class AppConfig {
 
   static const Duration dataConnectTimeout = Duration(seconds: 8);
   static const Duration dataReplyTimeout = Duration(seconds: 10);
-  static const Duration smsReplyTimeout = Duration(seconds: 60);
+  static const Duration smsReplyTimeout = Duration(seconds: 120);
 
   static const int channels = 4;
   static const String defaultCountryCode = '91';
