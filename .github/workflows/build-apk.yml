@@ -72,6 +72,7 @@ jobs:
 
       - name: App icon
         run: |
+          sed -i 's/^  ios: true/  ios: false/' pubspec.yaml   # this job builds Android only (no ios/ folder)
           flutter pub get
           dart run flutter_launcher_icons
 
