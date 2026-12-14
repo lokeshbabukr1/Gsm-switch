@@ -268,7 +268,13 @@ class DeviceLink extends ChangeNotifier {
         if (from.length < 10 || number.length < 10) return;
         if (from.substring(from.length - 10) != number.substring(number.length - 10)) return;
         final c = _smsReply;
-        if (c != null && !c.isCompleted) c.complete(m.body ?? '');
+        if (c != null && !c.isCompleted) {
+          c.complete(m.body ?? '');
+        } else {
+          // Late or unsolicited reply from the board: still update the tiles.
+          if (_applySmsReply(m.body ?? '') && mode == LinkMode.none) mode = LinkMode.sms;
+          notifyListeners();
+        }
       },
       listenInBackground: false,
     );
