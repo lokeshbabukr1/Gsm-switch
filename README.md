@@ -36,7 +36,7 @@ It uses 4G data (MQTT broker) first and falls back to SMS.
 
 ## Notes
 
-- **Board firmware:** it must follow `PROTOCOL.md`.
+- **Board firmware:** it must follow `docs/PROTOCOL.md` (full ICD: `docs/GSM_Switch_RevD6_App_Device_ICD.pdf`).
 - **SIM plan:** the board's SIM needs a data plan with SMS. An IoT SIM with data works.
 - **iPhone in SMS mode:** Apple doesn't let apps send or read SMS by themselves. When data is down, the app opens Messages with the command ready and the user taps Send.
 - **Play Store and SMS permissions:** Google Play restricts SMS permissions. You may need to fill in the SMS permissions declaration, or remove the Android SMS fallback from the Play Store build and keep it for directly installed APKs.
@@ -45,14 +45,27 @@ It uses 4G data (MQTT broker) first and falls back to SMS.
 
 ## Get the APK without installing anything (GitHub builds it)
 
-1. Fill in `lib/config.dart` (broker host, user, password). Without it the app still builds, but only SMS mode will work.
-2. Create a free GitHub account and a new **private** repository. Upload all the files in this folder,
-   including the hidden `.github` folder (drag and drop the folder contents on the repository page).
-3. Open the repository's **Actions** tab, choose **Build Android APK**, then **Run workflow**.
-4. After about 6 to 10 minutes, open the finished run and download **GSM_Switch_app_apk** (a zip with
-   `app-release.apk` inside).
-5. Copy the APK to the phone and install it. Android asks you to allow "Install unknown apps" for your
-   file manager the first time.
+Every push to `main` runs the **Build Android APK** workflow (`.github/workflows/build-apk.yml`).
+You can also start it by hand: **Actions** tab > **Build Android APK** > **Run workflow**.
+
+1. Fill in `lib/config.dart` (broker host, user, password). Without it the app still builds, but only SMS mode works.
+2. Push to `main` (or run the workflow by hand) and wait about 5 to 10 minutes.
+3. Open the finished run and download **GSM_Switch_app_apk** (a zip with `app-release.apk` inside).
+4. Copy the APK to the phone and install it. Android asks you to allow "Install unknown apps" the first time.
+
+The workflow adds the Android permissions and the SMS receiver itself, so the `platform/` files are only
+needed for a local build (steps 3 and 4 above).
 
 This APK is signed with a debug key: fine for installing directly on phones, but not accepted by the
 Play Store. For the store, create a release keystore (see Flutter's "Build and release an Android app").
+
+## Repository layout
+
+```
+lib/                      app source (main.dart, config.dart, pages/, services/)
+pubspec.yaml              Flutter dependencies
+.github/workflows/        GitHub Actions APK build
+docs/PROTOCOL.md          app <-> board protocol quick reference
+docs/GSM_Switch_RevD6_App_Device_ICD.pdf   full Interface Control Document
+platform/                 AndroidManifest / Info.plist additions for local builds
+```

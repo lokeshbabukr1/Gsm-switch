@@ -1,6 +1,6 @@
 # GSM Switch Rev D.6 - app <-> board protocol
 
-The full Interface Control Document (ICD v1.0) is GSM_Switch_RevD6_App_Device_ICD.pdf in this folder.
+The full Interface Control Document (ICD v1.0) is `GSM_Switch_RevD6_App_Device_ICD.pdf` in this folder (docs/).
 Quick reference:
 
 MQTT (TLS 8883)   gsmsw/<id>/cmd   app -> board   {"v":1,"rid":17,"pin":"1234","op":"set","ch":2,"on":true}
