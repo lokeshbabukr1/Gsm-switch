@@ -88,7 +88,7 @@ static void cnum_cb(const char *l)              /* +CNUM: "","+919876543210",145
     char num[20]; uint8_t n = 0;
     while (*q && *q != '"' && n < sizeof num - 1) num[n++] = *q++;
     num[n] = 0;
-    if (sender_is_person(num)) { u_digits_only(g_rec.id, num, sizeof g_rec.id); store_save(); }
+    if (sender_is_person(num)) { u_phone_id(g_rec.id, num, sizeof g_rec.id); store_save(); }
 }
 
 static int modem_init(void)

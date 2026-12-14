@@ -24,6 +24,8 @@ char u_up(char c);
 int32_t u_atoi(const char *s, const char **end, uint8_t *ok);
 /* compare the last 10 digits of two phone numbers ("+91 98..." == "9198...") */
 int  u_same_phone(const char *a, const char *b);
+/* device id from a phone number: digits only, 10-digit local numbers get country code 91 */
+void u_phone_id(char *dst, const char *src, uint8_t cap);
 /* copy digits only (drops '+', spaces); returns count */
 uint8_t u_digits_only(char *dst, const char *src, uint8_t cap);
 

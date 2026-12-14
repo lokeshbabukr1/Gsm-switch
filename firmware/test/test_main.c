@@ -253,6 +253,8 @@ static void t_noid(void)                    /* SIM without its number: set by SM
     CHECK(!sim_mq_connected(), "no MQTT without a device id");
     const char *r = sms(OWNER, "1234 ID +91 98765 43210");
     CHECK(!strcmp(r, "ERR CMD"), "id with spaces is several tokens -> ERR CMD: %s", r);
+    r = sms(OWNER, "1234 ID 9876543211");
+    CHECK(!strcmp(r, "ID OK 919876543211"), "10-digit id gets 91: %s", r);
     r = sms(OWNER, "1234 ID +919876543210");
     CHECK(!strcmp(r, "ID OK " ID), "id set: %s", r);
     CHECK(run_until(connected, 30000), "MQTT connects once the id is known");

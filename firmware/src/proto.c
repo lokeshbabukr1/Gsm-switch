@@ -158,7 +158,7 @@ void sms_parse(const char *text, scmd_t *c)
     } else if (u_eq(w, "OWNER")) {
         c->cmd = S_OWNER;
     } else if (u_eq(w, "ID")) {                       /* extension: <PIN> ID 919876543210 */
-        if (n >= 3 && sender_is_person(tok[2])) { u_digits_only(c->arg, tok[2], sizeof c->arg); c->cmd = S_ID; }
+        if (n >= 3 && sender_is_person(tok[2])) { u_phone_id(c->arg, tok[2], sizeof c->arg); c->cmd = S_ID; }
     } else if (u_eq(w, "RESTORE")) {                  /* extension: <PIN> RESTORE ON|OFF */
         if (n >= 3 && u_eq(tok[2], "ON")) { c->flag = 1; c->cmd = S_RESTORE; }
         else if (n >= 3 && u_eq(tok[2], "OFF")) { c->flag = 0; c->cmd = S_RESTORE; }

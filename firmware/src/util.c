@@ -56,6 +56,13 @@ uint8_t u_digits_only(char *dst, const char *src, uint8_t cap)
     return n;
 }
 
+void u_phone_id(char *dst, const char *src, uint8_t cap)
+{
+    char d[20]; uint8_t n = u_digits_only(d, src, sizeof d);
+    if (n == 10 && cap > 12) { dst[0] = '9'; dst[1] = '1'; u_copy(dst + 2, d, (uint16_t)(cap - 2)); }
+    else u_copy(dst, d, cap);
+}
+
 int u_same_phone(const char *a, const char *b)
 {
     char x[20], y[20];
