@@ -39,7 +39,7 @@ It uses 4G data (MQTT broker) first and falls back to SMS.
 
 ## Notes
 
-- **Board firmware:** it must follow `docs/PROTOCOL.md` (full ICD: `docs/GSM_Switch_RevD6_App_Device_ICD.pdf`).
+- **Board firmware:** in `firmware/` (CH32V003 + A7670C, see `firmware/README.md`); built by Actions → "Build board firmware". It follows `docs/PROTOCOL.md` (full ICD: `docs/GSM_Switch_RevD6_App_Device_ICD.pdf`).
 - **SIM plan:** the board's SIM needs a data plan with SMS. An IoT SIM with data works.
 - **iPhone in SMS mode:** Apple doesn't let apps send or read SMS by themselves. When data is down, the app opens Messages with the command ready and the user taps Send.
 - **Play Store and SMS permissions:** Google Play restricts SMS permissions. You may need to fill in the SMS permissions declaration, or remove the Android SMS fallback from the Play Store build and keep it for directly installed APKs.

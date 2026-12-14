@@ -1,0 +1,30 @@
+GSM Switch Rev D.6 - flashing the firmware (gsm_switch_d6.hex)
+==================================================================
+
+SAFETY: unplug mains before connecting the programmer. Never program
+with mains connected - the triacs and heatsink are at mains potential.
+
+You need: WCH-LinkE programmer, 3 jumper wires, a Windows PC with
+WCH-LinkUtility (free, from wch-ic.com -> search "WCH-LinkUtility").
+
+1. Wire the WCH-LinkE to the board's J3 pads (bottom side):
+      LinkE SWDIO -> J3 SWIO
+      LinkE GND   -> J3 GND
+      LinkE 3V3   -> J3 3V3      (powers only the MCU)
+2. Plug the WCH-LinkE into USB. It must be in RISC-V mode; if the utility
+   reports ARM/DAP mode:
+   in WCH-LinkUtility use "Target -> WCH-LinkRV mode" (or hold ModeS while
+   plugging in) so it is in RISC-V mode.
+3. WCH-LinkUtility:
+      Core: RISC-V   Series: CH32V00X   Chip: CH32V003F4P6
+      File: gsm_switch_d6.hex
+      Click "Program" (or "Erase All" first if a previous program misbehaves).
+4. Unplug the programmer. Fit SIM + antenna, close the enclosure, connect mains.
+
+LED:  fast blink = searching network | 1 s blink = SMS only | on with a short dip = online
+
+The PIN, owner, device id and last switch state live in the last 1 KB of flash.
+If the programmer erases the whole chip, they return to the defaults
+(PIN 1234, no owner): send "1234 OWNER" and "1234 PIN <new>" again.
+
+Linux alternative: minichlink -w gsm_switch_d6.bin flash -b

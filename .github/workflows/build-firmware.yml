@@ -1,0 +1,53 @@
+name: Build board firmware
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['firmware/**', '.github/workflows/build-firmware.yml']
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install toolchain (clang + lld)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang lld llvm
+
+      - name: PC simulation tests (ICD acceptance tests on a simulated board + modem)
+        working-directory: firmware
+        run: make test
+
+      - name: Broker CA certificate
+        working-directory: firmware
+        run: |
+          # certs/ca.pem in the repo wins; otherwise fetch EMQX Cloud Serverless's CA
+          if [ ! -f certs/ca.pem ]; then
+            mkdir -p certs
+            curl -fsSL https://assets.emqx.com/data/emqxsl-ca.crt -o certs/ca.pem
+          fi
+          openssl x509 -in certs/ca.pem -noout -subject -issuer -enddate
+          python3 tools/pem2h.py certs/ca.pem src/ca_cert.h
+
+      - name: Board settings from repository secrets
+        working-directory: firmware
+        env:
+          BROKER_HOST: ${{ secrets.BROKER_HOST }}
+          BOARD_USER:  ${{ secrets.BOARD_USER }}
+          BOARD_PASS:  ${{ secrets.BOARD_PASS }}
+          BOARD_APN:   ${{ secrets.BOARD_APN }}
+          DEFAULT_PIN: ${{ secrets.DEFAULT_PIN }}
+        run: python3 tools/make_secrets.py src/secrets.h
+
+      - name: Build for CH32V003
+        working-directory: firmware
+        run: make
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: GSM_Switch_firmware
+          path: |
+            firmware/build/gsm_switch_d6.hex
+            firmware/build/gsm_switch_d6.bin
+            firmware/FLASHING.txt

@@ -1,0 +1,6 @@
+# firmware build outputs and local secrets
+firmware/build/
+firmware/ch32fun
+firmware/src/secrets.h
+firmware/src/ca_cert.h
+firmware/test/sim_test
