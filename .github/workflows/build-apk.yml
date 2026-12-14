@@ -80,9 +80,19 @@ jobs:
         run: echo "kotlin.jvm.target.validation.mode=warning" >> android/gradle.properties
 
       - name: Build release APK
+        env:
+          BROKER_HOST: ${{ secrets.BROKER_HOST }}
+          BROKER_USER: ${{ secrets.BROKER_USER }}
+          BROKER_PASS: ${{ secrets.BROKER_PASS }}
         run: |
+          if [ -z "$BROKER_HOST" ] || [ -z "$BROKER_PASS" ]; then
+            echo "::warning::Broker secrets not set - this APK will work in SMS-only mode"
+          fi
           flutter pub get
-          flutter build apk --release
+          flutter build apk --release \
+            --dart-define=BROKER_HOST="$BROKER_HOST" \
+            --dart-define=BROKER_USER="${BROKER_USER:-gsmsw_app}" \
+            --dart-define=BROKER_PASS="$BROKER_PASS"
 
       - uses: actions/upload-artifact@v4
         with:
