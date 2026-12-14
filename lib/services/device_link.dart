@@ -71,12 +71,14 @@ class DeviceLink extends ChangeNotifier {
     number = normalise(rawNumber);
     _pin = pin;
 
-    _set('Connecting over 4G data…');
-    bool dataOk;
-    try {
-      dataOk = await _connectData();
-    } on _PinError {
-      return false; // statusText already says Wrong PIN / Locked
+    bool dataOk = false;
+    if (AppConfig.brokerConfigured) {
+      _set('Connecting over 4G data…');
+      try {
+        dataOk = await _connectData();
+      } on _PinError {
+        return false; // statusText already says Wrong PIN / Locked
+      }
     }
     if (dataOk) {
       mode = LinkMode.data;
@@ -84,7 +86,9 @@ class DeviceLink extends ChangeNotifier {
       return true;
     }
 
-    _set('Data link not available - trying SMS…');
+    _set(AppConfig.brokerConfigured
+        ? 'Data link not available - trying SMS…'
+        : 'Connecting by SMS…');
     final ok = await _connectSms();
     if (ok) mode = LinkMode.sms;
     notifyListeners();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../config.dart';
 import 'control_page.dart';
 
 /// Page 1 - start-up page.
@@ -66,7 +67,7 @@ class StartPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-                Text('Rev D.6', style: TextStyle(color: cs.onPrimary.withOpacity(0.6), fontSize: 12)),
+                Text('App ${AppConfig.appVersion} · Board Rev D.6', style: TextStyle(color: cs.onPrimary.withOpacity(0.6), fontSize: 12)),
               ],
             ),
           ),

@@ -14,6 +14,12 @@ class AppConfig {
   static const Duration dataReplyTimeout = Duration(seconds: 10);
   static const Duration smsReplyTimeout = Duration(seconds: 120);
 
+  /// False while the broker above is still the placeholder: the app then goes straight to SMS
+  /// instead of waiting for a 4G connection that cannot succeed.
+  static bool get brokerConfigured =>
+      !brokerHost.startsWith('YOUR-') && brokerPass != 'CHANGE_ME';
+
   static const int channels = 4;
   static const String defaultCountryCode = '91';
+  static const String appVersion = '1.1.0';
 }

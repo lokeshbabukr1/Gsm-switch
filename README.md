@@ -10,7 +10,10 @@ It uses 4G data (MQTT broker) first and falls back to SMS.
    - Enter the board's mobile number and PIN, then tap Connect.
    - The app tries 4G data first. If the board doesn't answer within 10 s, it switches to SMS.
    - Once connected, the same page shows the link type (4G or SMS) and signal strength.
-   - It also shows 4 switch tiles (tap to toggle; a spinner shows while a command is in progress), All OFF, Refresh and Disconnect.
+   - It also shows 4 switch tiles (tap to toggle; a spinner shows while a command is in progress), All OFF (asks first), Refresh and Disconnect.
+   - Long-press a tile to give the socket a name and an icon (e.g. "Water pump"). Names are saved on the phone, per board.
+   - Signal strength is shown as bars (Excellent / Good / Fair / Weak). Pull down to refresh.
+   - While `lib/config.dart` still has the placeholder broker, the app skips 4G and connects by SMS straight away.
 
 ## Build (on your PC)
 
@@ -63,6 +66,7 @@ Play Store. For the store, create a release keystore (see Flutter's "Build and r
 
 ```
 lib/                      app source (main.dart, config.dart, pages/, services/)
+assets/icon/              app icon (flutter_launcher_icons makes the Android/iOS icons from it)
 pubspec.yaml              Flutter dependencies
 .github/workflows/        GitHub Actions APK build
 docs/PROTOCOL.md          app <-> board protocol quick reference

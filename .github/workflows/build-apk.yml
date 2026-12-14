@@ -9,15 +9,15 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Check app files are present
         run: |
-          for f in pubspec.yaml lib/main.dart lib/config.dart lib/pages/start_page.dart lib/pages/control_page.dart lib/services/device_link.dart; do
+          for f in pubspec.yaml lib/main.dart lib/config.dart lib/pages/start_page.dart lib/pages/control_page.dart lib/services/device_link.dart lib/services/switch_labels.dart assets/icon/icon.png; do
             test -f "$f" || { echo "MISSING: $f - upload it to the top level of the repo"; exit 1; }
           done
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -69,6 +69,11 @@ jobs:
                   g.write_text(t)
           print(s)
           EOF
+
+      - name: App icon
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
 
       - name: Relax Kotlin JVM target check
         run: echo "kotlin.jvm.target.validation.mode=warning" >> android/gradle.properties

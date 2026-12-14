@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config.dart';
 import '../services/device_link.dart';
+import '../services/switch_labels.dart';
 
 /// Page 2 - enter the board's mobile number + PIN, connect, then control 4 switches.
 class ControlPage extends StatefulWidget {
@@ -20,6 +21,7 @@ class _ControlPageState extends State<ControlPage> {
   final _formKey = GlobalKey<FormState>();
   bool _connecting = false;
   bool _remember = true;
+  SwitchLabels? _labels;
 
   @override
   void initState() {
@@ -55,6 +57,8 @@ class _ControlPageState extends State<ControlPage> {
     if (!mounted) return;
     setState(() => _connecting = false);
     if (ok) {
+      final labels = await SwitchLabels.load(_link.number);
+      if (mounted) setState(() => _labels = labels);
       final p = await SharedPreferences.getInstance();
       if (_remember) {
         await p.setString('number', _numCtl.text.trim());
@@ -69,9 +73,142 @@ class _ControlPageState extends State<ControlPage> {
   void _toast(String s) =>
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s)));
 
+  String _name(int i) => _labels?.names[i] ?? SwitchLabels.defaultName(i);
+
   Future<void> _toggle(int i, bool on) async {
+    HapticFeedback.selectionClick();
     final err = await _link.setSwitch(i, on);
     if (err != null && mounted) _toast(err);
+  }
+
+  Future<void> _refresh() async {
+    final e = await _link.refresh();
+    if (e != null && mounted) _toast(e);
+  }
+
+  Future<void> _confirmAllOff() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        icon: const Icon(Icons.power_off_rounded),
+        title: const Text('Turn all switches OFF?'),
+        content: const Text('Every socket on the board will be switched off.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('All OFF')),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    HapticFeedback.mediumImpact();
+    final e = await _link.allOff();
+    if (e != null && mounted) _toast(e);
+  }
+
+  /// Long-press a tile: rename it and pick an icon. Saved on this phone for this board.
+  Future<void> _editLabel(int i) async {
+    final labels = _labels;
+    if (labels == null) return;
+    final ctl = TextEditingController(text: labels.names[i]);
+    var icon = labels.icons[i];
+    final saved = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => StatefulBuilder(
+        builder: (c, setSheet) => Padding(
+          padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.of(c).viewInsets.bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Socket ${i + 1}', style: Theme.of(c).textTheme.titleLarge),
+              const SizedBox(height: 16),
+              TextField(
+                controller: ctl,
+                autofocus: true,
+                maxLength: 16,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'Name',
+                  hintText: 'e.g. Water pump',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text('Icon', style: Theme.of(c).textTheme.titleSmall),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: kSwitchIcons.entries
+                    .map((e) => ChoiceChip(
+                          label: Icon(e.value, size: 22),
+                          selected: icon == e.key,
+                          onSelected: (_) => setSheet(() => icon = e.key),
+                        ))
+                    .toList(),
+              ),
+              const SizedBox(height: 20),
+              Row(children: [
+                TextButton(
+                  onPressed: () {
+                    ctl.text = SwitchLabels.defaultName(i);
+                    setSheet(() => icon = 'power');
+                  },
+                  child: const Text('Reset'),
+                ),
+                const Spacer(),
+                TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+                const SizedBox(width: 8),
+                FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Save')),
+              ]),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (saved == true) {
+      final n = ctl.text.trim();
+      labels.names[i] = n.isEmpty ? SwitchLabels.defaultName(i) : n;
+      labels.icons[i] = icon;
+      await labels.save();
+      if (mounted) setState(() {});
+    }
+    ctl.dispose();
+  }
+
+  /// dBm -> 0..4 bars (typical LTE RSSI range).
+  static int _bars(int? rssi) {
+    if (rssi == null) return -1;
+    if (rssi >= -65) return 4;
+    if (rssi >= -75) return 3;
+    if (rssi >= -85) return 2;
+    if (rssi >= -95) return 1;
+    return 0;
+  }
+
+  Widget _signal(BuildContext context) {
+    final b = _bars(_link.rssi);
+    final cs = Theme.of(context).colorScheme;
+    if (b < 0) return const SizedBox.shrink();
+    final icon = b >= 4
+        ? Icons.signal_cellular_alt_rounded
+        : b == 3
+            ? Icons.signal_cellular_alt_rounded
+            : b == 2
+                ? Icons.signal_cellular_alt_2_bar_rounded
+                : b == 1
+                    ? Icons.signal_cellular_alt_1_bar_rounded
+                    : Icons.signal_cellular_0_bar_rounded;
+    final label = ['No signal', 'Weak', 'Fair', 'Good', 'Excellent'][b];
+    return Tooltip(
+      message: '${_link.rssi} dBm',
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, color: b <= 1 ? cs.error : cs.primary),
+        Text(label, style: Theme.of(context).textTheme.labelSmall),
+      ]),
+    );
   }
 
   @override
@@ -85,16 +222,16 @@ class _ControlPageState extends State<ControlPage> {
             IconButton(
               tooltip: 'Refresh',
               icon: const Icon(Icons.refresh_rounded),
-              onPressed: () async {
-                final e = await _link.refresh();
-                if (e != null && mounted) _toast(e);
-              },
+              onPressed: _refresh,
             ),
           if (connected)
             IconButton(
               tooltip: 'Disconnect',
               icon: const Icon(Icons.logout_rounded),
-              onPressed: () => _link.disconnect(),
+              onPressed: () {
+                _link.disconnect();
+                setState(() => _labels = null);
+              },
             ),
         ],
       ),
@@ -178,7 +315,10 @@ class _ControlPageState extends State<ControlPage> {
   Widget _controls(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final data = _link.mode == LinkMode.data;
-    return ListView(
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      child: ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       children: [
         Card(
@@ -190,9 +330,9 @@ class _ControlPageState extends State<ControlPage> {
             title: Text('+${_link.number}'),
             subtitle: Text([
               data ? 'Connected over 4G data' : 'Connected over SMS',
-              if (_link.rssi != null) 'Signal ${_link.rssi} dBm',
               if (!_link.deviceOnline && data) 'Board offline',
             ].join('  ·  ')),
+            trailing: _signal(context),
           ),
         ),
         if (_link.statusText.isNotEmpty && !data)
@@ -214,10 +354,7 @@ class _ControlPageState extends State<ControlPage> {
           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
           icon: const Icon(Icons.power_off_rounded),
           label: const Text('All OFF'),
-          onPressed: () async {
-            final e = await _link.allOff();
-            if (e != null && mounted) _toast(e);
-          },
+          onPressed: _confirmAllOff,
         ),
         if (_link.lastUpdate != null)
           Padding(
@@ -225,7 +362,14 @@ class _ControlPageState extends State<ControlPage> {
             child: Text('Updated ${TimeOfDay.fromDateTime(_link.lastUpdate!).format(context)}',
                 textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant)),
           ),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text('Pull down to refresh · long-press a switch to rename it',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
+        ),
       ],
+      ),
     );
   }
 
@@ -241,13 +385,14 @@ class _ControlPageState extends State<ControlPage> {
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: busy ? null : () => _toggle(i, !(on ?? false)),
+        onLongPress: () => _editLabel(i),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                Icon(Icons.power_settings_new_rounded, color: fg, size: 30),
+                Icon(_labels?.iconOf(i) ?? Icons.power_settings_new_rounded, color: fg, size: 30),
                 const Spacer(),
                 if (busy)
                   SizedBox(
@@ -256,7 +401,9 @@ class _ControlPageState extends State<ControlPage> {
                       child: CircularProgressIndicator(strokeWidth: 2.5, color: fg)),
               ]),
               const Spacer(),
-              Text('Switch ${i + 1}',
+              Text(_name(i),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: fg, fontSize: 18, fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
               Text(on == null ? 'Unknown' : (on ? 'ON' : 'OFF'),
