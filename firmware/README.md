@@ -4,11 +4,11 @@ Firmware for the CH32V003F4P6 MCU + SIMCom A7670C modem on the Rev D.6 board.
 It follows the App ↔ Device ICD v1.0 (`docs/GSM_Switch_RevD6_App_Device_ICD.pdf`):
 4G data through MQTT over TLS, with SMS as the fallback.
 
-**Status:** version D6-1.0. It passes 76 checks on a PC simulation of the board and modem, but it has **not yet run on real hardware**. Use the bring-up checklist below for the first board.
+**Status:** version D6-1.0. It passes 77 checks on a PC simulation of the board and modem, but it has **not yet run on real hardware**. Use the bring-up checklist below for the first board.
 
 | Resource | Used | Available |
 |---|---|---|
-| Flash (with the EMQX CA certificate) | ≈ 13.0 KB | 15 KB (the last 1 KB stores settings) |
+| Flash (with the EMQX CA certificate) | ≈ 13.1 KB | 15 KB (the last 1 KB stores settings) |
 | RAM | 1.5 KB | 2 KB (556 B stack, worst case ≈ 300 B) |
 
 ## How it works
