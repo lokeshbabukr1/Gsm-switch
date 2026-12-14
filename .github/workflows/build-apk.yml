@@ -94,7 +94,7 @@ jobs:
             --dart-define=BROKER_USER="${BROKER_USER:-gsmsw_app}" \
             --dart-define=BROKER_PASS="$BROKER_PASS"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: GSM_Switch_app_apk
           path: build/app/outputs/flutter-apk/app-release.apk
