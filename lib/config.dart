@@ -27,5 +27,5 @@ class AppConfig {
 
   static const int channels = 4;
   static const String defaultCountryCode = '91';
-  static const String appVersion = '1.1.0';
+  static const String appVersion = '1.2.0';
 }

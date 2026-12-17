@@ -1,26 +1,20 @@
 import 'package:flutter/material.dart';
 import 'pages/start_page.dart';
+import 'theme.dart';
 
-void main() => runApp(const GsmSwitchApp());
+void main() => runApp(const VoltBuddyApp());
 
-class GsmSwitchApp extends StatelessWidget {
-  const GsmSwitchApp({super.key});
+class VoltBuddyApp extends StatelessWidget {
+  const VoltBuddyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'GSM Switch',
+      title: 'Volt Buddy',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF1F6F4A),
-        useMaterial3: true,
-        brightness: Brightness.light,
-      ),
-      darkTheme: ThemeData(
-        colorSchemeSeed: const Color(0xFF1F6F4A),
-        useMaterial3: true,
-        brightness: Brightness.dark,
-      ),
+      theme: VB.theme(),          // the brand is dark navy + lime in both phone modes
+      darkTheme: VB.theme(),
+      themeMode: ThemeMode.dark,
       home: const StartPage(),
     );
   }

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config.dart';
+import '../theme.dart';
+import '../widgets/mascot.dart';
 import '../services/device_link.dart';
 import '../services/switch_labels.dart';
 
@@ -216,7 +218,12 @@ class _ControlPageState extends State<ControlPage> {
     final connected = _link.mode != LinkMode.none;
     return Scaffold(
       appBar: AppBar(
-        title: Text(connected ? 'Switches' : 'Connect to board'),
+        titleSpacing: 16,
+        title: Row(children: [
+          const VoltBuddyMascot(size: 34),
+          const SizedBox(width: 10),
+          Text(connected ? 'My sockets' : 'Connect'),
+        ]),
         actions: [
           if (connected)
             IconButton(
@@ -247,10 +254,13 @@ class _ControlPageState extends State<ControlPage> {
       child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          Icon(Icons.sim_card_rounded, size: 64, color: cs.primary),
-          const SizedBox(height: 12),
-          Text('Enter the mobile number of the SIM fitted in the board',
-              textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+          const Center(child: VoltBuddyMascot(size: 110)),
+          const SizedBox(height: 16),
+          Text('Connect your Volt Buddy',
+              textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 6),
+          Text('Enter the mobile number of the SIM fitted inside, and its PIN',
+              textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant)),
           const SizedBox(height: 28),
           TextFormField(
             controller: _numCtl,
@@ -323,9 +333,11 @@ class _ControlPageState extends State<ControlPage> {
       children: [
         Card(
           child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             leading: CircleAvatar(
-              backgroundColor: _link.deviceOnline ? Colors.green : cs.outline,
-              child: Icon(data ? Icons.cloud_done_rounded : Icons.sms_rounded, color: Colors.white),
+              backgroundColor: _link.deviceOnline ? VB.lime : VB.tile,
+              child: Icon(data ? Icons.cloud_done_rounded : Icons.sms_rounded,
+                  color: _link.deviceOnline ? VB.navy : VB.muted),
             ),
             title: Text('+${_link.number}'),
             subtitle: Text([
@@ -351,8 +363,8 @@ class _ControlPageState extends State<ControlPage> {
         ),
         const SizedBox(height: 20),
         OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
-          icon: const Icon(Icons.power_off_rounded),
+          style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+          icon: const Icon(Icons.power_off_rounded, color: VB.red),
           label: const Text('All OFF'),
           onPressed: _confirmAllOff,
         ),
@@ -374,41 +386,60 @@ class _ControlPageState extends State<ControlPage> {
   }
 
   Widget _tile(BuildContext context, int i) {
-    final cs = Theme.of(context).colorScheme;
     final on = _link.sw[i];
     final busy = _link.busy[i];
-    final bg = on == true ? cs.primary : cs.surfaceContainerHighest;
-    final fg = on == true ? cs.onPrimary : cs.onSurface;
-    return Material(
-      color: bg,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: busy ? null : () => _toggle(i, !(on ?? false)),
-        onLongPress: () => _editLabel(i),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                Icon(_labels?.iconOf(i) ?? Icons.power_settings_new_rounded, color: fg, size: 30),
+    final isOn = on == true;
+    final fg = isOn ? VB.navy : VB.text;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
+      decoration: BoxDecoration(
+        color: isOn ? VB.lime : VB.tile,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: isOn ? VB.limeHi : VB.line, width: 1.5),
+        boxShadow: isOn ? [BoxShadow(color: VB.lime.withOpacity(0.35), blurRadius: 18, spreadRadius: 1)] : const [],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: busy ? null : () => _toggle(i, !(on ?? false)),
+          onLongPress: () => _editLabel(i),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  // socket face with the Volt Buddy accent ring
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isOn ? VB.navy : const Color(0xFFF3F5FA),
+                      border: Border.all(color: isOn ? VB.navy : VB.lime, width: 3),
+                    ),
+                    child: Icon(_labels?.iconOf(i) ?? Icons.power_settings_new_rounded,
+                        color: isOn ? VB.lime : VB.navy, size: 24),
+                  ),
+                  const Spacer(),
+                  if (busy)
+                    SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: fg)),
+                ]),
                 const Spacer(),
-                if (busy)
-                  SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2.5, color: fg)),
-              ]),
-              const Spacer(),
-              Text(_name(i),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: fg, fontSize: 18, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 4),
-              Text(on == null ? 'Unknown' : (on ? 'ON' : 'OFF'),
-                  style: TextStyle(color: fg.withOpacity(0.8))),
-            ],
+                Text(_name(i),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: fg, fontSize: 17, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(on == null ? 'Unknown' : (isOn ? 'ON' : 'OFF'),
+                    style: TextStyle(
+                        color: fg.withOpacity(isOn ? 0.9 : 0.7),
+                        fontFamily: VB.display,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 2)),
+              ],
+            ),
           ),
         ),
       ),

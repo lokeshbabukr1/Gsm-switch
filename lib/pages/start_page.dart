@@ -1,95 +1,85 @@
 import 'package:flutter/material.dart';
 import '../config.dart';
+import '../theme.dart';
+import '../widgets/mascot.dart';
 import 'control_page.dart';
 
-/// Page 1 - start-up page.
+/// Page 1 - start-up page (Volt Buddy style).
 class StartPage extends StatelessWidget {
   const StartPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [cs.primary, cs.primaryContainer],
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-            child: Column(
-              children: [
-                const Spacer(flex: 2),
-                Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    color: cs.onPrimary.withOpacity(0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.power_settings_new_rounded, size: 72, color: cs.onPrimary),
-                ),
-                const SizedBox(height: 28),
-                Text('GSM Switch',
-                    style: Theme.of(context)
-                        .textTheme
-                        .headlineLarge
-                        ?.copyWith(color: cs.onPrimary, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 8),
-                Text('4-channel 4G remote switch',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(color: cs.onPrimary.withOpacity(0.85))),
-                const Spacer(flex: 3),
-                _Feature(icon: Icons.signal_cellular_alt_rounded, text: 'Works over 4G data', color: cs.onPrimary),
-                _Feature(icon: Icons.sms_rounded, text: 'Falls back to SMS automatically', color: cs.onPrimary),
-                _Feature(icon: Icons.lock_rounded, text: 'PIN-protected control', color: cs.onPrimary),
-                const SizedBox(height: 32),
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: cs.onPrimary,
-                      foregroundColor: cs.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      body: Stack(
+        children: [
+          const Positioned.fill(child: BoltStripes()),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 8),
+                  Text('SMART EXTENSION · 4G + SMS',
+                      style: tt.labelMedium?.copyWith(color: VB.lime, letterSpacing: 3, fontWeight: FontWeight.w600)),
+                  const Spacer(flex: 2),
+                  const Center(child: VoltBuddyMascot(size: 168)),
+                  const SizedBox(height: 28),
+                  Text('Volt Buddy', style: tt.displaySmall?.copyWith(color: VB.text, fontSize: 52)),
+                  const SizedBox(height: 6),
+                  Text('Switch any of your 4 sockets from anywhere',
+                      style: tt.titleMedium?.copyWith(color: VB.muted, fontFamily: VB.sans, fontWeight: FontWeight.w400)),
+                  const Spacer(flex: 2),
+                  const Wrap(spacing: 10, runSpacing: 10, children: [
+                    _Chip(icon: Icons.signal_cellular_alt_rounded, text: '4G data'),
+                    _Chip(icon: Icons.sms_rounded, text: 'SMS fallback'),
+                    _Chip(icon: Icons.lock_rounded, text: 'PIN protected'),
+                  ]),
+                  const SizedBox(height: 28),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(builder: (_) => const ControlPage()),
+                      ),
+                      child: const Text('Get started'),
                     ),
-                    onPressed: () => Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(builder: (_) => const ControlPage()),
-                    ),
-                    child: const Text('Get started',
-                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text('App ${AppConfig.appVersion} · Board Rev D.6', style: TextStyle(color: cs.onPrimary.withOpacity(0.6), fontSize: 12)),
-              ],
+                  const SizedBox(height: 14),
+                  Center(
+                    child: Text('App ${AppConfig.appVersion} · Volt Buddy 4+1 · Board Rev D.6',
+                        style: const TextStyle(color: VB.muted, fontSize: 12)),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-class _Feature extends StatelessWidget {
-  const _Feature({required this.icon, required this.text, required this.color});
+class _Chip extends StatelessWidget {
+  const _Chip({required this.icon, required this.text});
   final IconData icon;
   final String text;
-  final Color color;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(children: [
-          Icon(icon, color: color, size: 22),
-          const SizedBox(width: 14),
-          Text(text, style: TextStyle(color: color, fontSize: 15)),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: VB.line),
+          color: VB.panel,
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(icon, size: 18, color: VB.lime),
+          const SizedBox(width: 8),
+          Text(text, style: const TextStyle(color: Color(0xFFC6D0E2), fontSize: 14)),
         ]),
       );
 }

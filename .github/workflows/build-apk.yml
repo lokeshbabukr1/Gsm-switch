@@ -61,7 +61,7 @@ jobs:
               s = re.sub(r'(<manifest[^>]*>)', r'\1' + perms, s, count=1)
           if 'IncomingSmsReceiver' not in s:
               s = re.sub(r'(<application[^>]*>)', r'\1' + receiver, s, count=1)
-          s = s.replace('android:label="gsm_switch_app"', 'android:label="GSM Switch"')
+          s = s.replace('android:label="gsm_switch_app"', 'android:label="Volt Buddy"')
           man.write_text(s)
           for name in ('android/app/build.gradle.kts', 'android/app/build.gradle'):
               g = pathlib.Path(name)
@@ -97,5 +97,5 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: GSM_Switch_app_apk
+          name: Volt_Buddy_app_apk
           path: build/app/outputs/flutter-apk/app-release.apk
